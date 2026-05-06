@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STS Practice Quiz | 40 Questions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .bubble {
+            position: fixed;
+            bottom: -100px;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 50%;
+            animation: rise 15s infinite ease-in;
+            pointer-events: none;
+        }
+        @keyframes rise {
+            0% { bottom: -100px; transform: translateX(0) scale(1); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { bottom: 100vh; transform: translateX(100px) scale(0.5); opacity: 0; }
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+        .option-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+        }
+        .option-card:hover:not(.disabled) {
+            transform: translateY(-2px);
+            background: rgba(139, 92, 246, 0.1);
+            border-color: rgba(139, 92, 246, 0.3);
+            box-shadow: 0 10px 40px -10px rgba(139, 92, 246, 0.3);
+        }
+        .option-card.selected {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: #8b5cf6;
+        }
+        .option-card.correct {
+            background: rgba(34, 197, 94, 0.2) !important;
+            border-color: #22c55e !important;
+            animation: pulse-green 0.5s ease;
+        }
+        .option-card.wrong {
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: #ef4444 !important;
+            animation: shake 0.5s ease;
+        }
+        @keyframes pulse-green {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #8b5cf6 0%, #ec4899 100%);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+            transition: width 0.5s ease;
+        }
+        .badge-mc { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
+        ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.5); border-radius: 4px; }
+        .title-gradient {
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 50%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        @keyframes shimmer {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+        .review-card { border-left: 4px solid; }
+        .review-correct { border-left-color: #22c55e; }
+        .review-wrong { border-left-color: #ef4444; }
+        .beaker { animation: bob 3s ease-in-out infinite; }
+        @keyframes bob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="text-white">
+    <div id="bubbles"></div>
+    <div class="min-h-screen flex items-center justify-center p-4 relative z-10">
+        <div class="w-full max-w-4xl">
+            <!-- Start Screen -->
+            <div id="startScreen" class="glass-card rounded-3xl p-8 md:p-12 text-center">
+                <div class="beaker mb-6 text-6xl">🧪</div>
+                <h1 class="font-display text-4xl md:text-5xl font-bold mb-4 title-gradient">Science, Technology & Society</h1>
+                <div class="flex justify-center mb-4">
+                    <span class="badge-mc px-6 py-2 rounded-full text-sm font-bold text-white">PRACTICE QUIZ</span>
+                </div>
+                <p class="text-xl text-gray-300 mb-2">Module Review</p>
+                <p class="text-sm text-purple-400 mb-6">Ancient to Modern • Philippines • Intellectual Revolutions</p>
+                <div class="flex justify-center gap-4 mb-8 flex-wrap">
+                    <span class="badge-mc px-4 py-2 rounded-full text-sm font-bold">Multiple Choice</span>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 text-sm">
+                    <div class="glass-card rounded-xl p-4 border-purple-500/30">
+                        <div class="text-3xl font-bold text-purple-400">40</div>
+                        <div class="text-gray-400">Questions</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 border-pink-500/30">
+                        <div class="text-3xl font-bold text-pink-400">4</div>
+                        <div class="text-gray-400">Lessons Covered</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 border-blue-500/30">
+                        <div class="text-3xl font-bold text-blue-400">∞</div>
+                        <div class="text-gray-400">Attempts</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 border-emerald-500/30">
+                        <div class="text-3xl font-bold text-emerald-400">75%</div>
+                        <div class="text-gray-400">Passing</div>
+                    </div>
+                </div>
+                <button onclick="startQuiz()" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-4 px-12 rounded-full text-xl transition-all transform hover:scale-105 shadow-lg shadow-purple-500/30">Start Practice Quiz 🚀</button>
+                <p class="mt-8 text-sm text-gray-500">Based on STS Module | JHCSC</p>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quizScreen" class="hidden">
+                <div class="glass-card rounded-2xl p-6 mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-semibold text-gray-400">Question <span id="currentQ" class="text-white text-lg">1</span>/40</span>
+                        <span class="text-sm font-semibold text-purple-400">Score: <span id="currentScore">0</span></span>
+                    </div>
+                    <div class="w-full bg-gray-800 rounded-full h-3 overflow-hidden">
+                        <div id="progressBar" class="progress-fill h-full rounded-full" style="width: 2.5%"></div>
+                    </div>
+                    <div class="flex justify-between mt-2 text-xs text-gray-500">
+                        <span>World S&T</span>
+                        <span>Philippines</span>
+                        <span>Revolutions</span>
+                        <span>Integration</span>
+                    </div>
+                </div>
+                <div class="glass-card rounded-3xl p-6 md:p-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4">
+                        <span class="badge-mc px-3 py-1 rounded-full text-xs font-bold">Multiple Choice</span>
+                    </div>
+                    <div class="mb-6 mt-4">
+                        <h2 id="questionText" class="font-display text-xl md:text-2xl font-bold leading-relaxed"></h2>
+                    </div>
+                    <div id="optionsContainer" class="space-y-3"></div>
+                    <div id="feedbackSection" class="hidden mt-6 p-4 rounded-xl bg-opacity-20 border border-opacity-30">
+                        <div class="flex items-start gap-3">
+                            <span id="feedbackIcon" class="text-2xl"></span>
+                            <div>
+                                <h3 id="feedbackTitle" class="font-bold mb-1"></h3>
+                                <p id="feedbackText" class="text-sm text-gray-300"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-between items-center">
+                        <button id="prevBtn" onclick="prevQuestion()" class="hidden px-6 py-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors">← Previous</button>
+                        <div class="flex-1"></div>
+                        <button id="submitBtn" onclick="submitAnswer()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg shadow-purple-500/30">Submit Answer</button>
+                        <button id="nextBtn" onclick="nextQuestion()" class="hidden bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105">Next Question →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="resultsScreen" class="hidden glass-card rounded-3xl p-8 md:p-12 text-center">
+                <div class="mb-6 text-6xl" id="resultEmoji">🎉</div>
+                <h2 class="font-display text-4xl font-bold mb-2 title-gradient">Quiz Completed!</h2>
+                <p class="text-gray-400 mb-8">Great job finishing the practice quiz! Here's how you did:</p>
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    <div class="glass-card rounded-xl p-6">
+                        <div id="correctCount" class="text-4xl font-bold text-emerald-400">0</div>
+                        <div class="text-sm text-gray-400 mt-1">Correct</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-6">
+                        <div id="wrongCount" class="text-4xl font-bold text-red-400">0</div>
+                        <div class="text-sm text-gray-400 mt-1">Incorrect</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-6">
+                        <div id="percentage" class="text-4xl font-bold text-purple-400">0%</div>
+                        <div class="text-sm text-gray-400 mt-1">Accuracy</div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-xl p-6 mb-8 text-left">
+                    <h3 class="font-bold text-lg mb-4 text-purple-400">Performance Assessment</h3>
+                    <p id="performanceText" class="text-gray-300 leading-relaxed"></p>
+                </div>
+                <div class="flex gap-4 justify-center flex-wrap">
+                    <button onclick="showReview()" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-full transition-all">Review Answers</button>
+                    <button onclick="restartQuiz()" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg">Try Again 🔄</button>
+                </div>
+                <p class="mt-8 text-sm text-gray-500">STS Module | JHCSC</p>
+            </div>
+
+            <!-- Review Screen -->
+            <div id="reviewScreen" class="hidden glass-card rounded-3xl p-6 md:p-8 max-h-[80vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-6 sticky top-0 bg-opacity-90 backdrop-blur pb-4 border-b border-gray-700">
+                    <h2 class="font-display text-2xl font-bold">Answer Review</h2>
+                    <button onclick="backToResults()" class="text-gray-400 hover:text-white transition-colors">✕ Close</button>
+                </div>
+                <div id="reviewContainer" class="space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+<script>
+const quizData = [
+    // LESSON 1: Science and Technology Development in the World
+    { question: "What were the main focuses of people during ancient times?", options: ["Only transportation and weapons", "Transportation, communication, mass production, security, health, and architecture", "Only art and music", "Only farming and fishing"], answer: 1, explanation: "Ancient people focused on transportation and navigation, communication and record-keeping, mass production, security and protection, and health, aesthetics and architecture." },
+    { question: "Why was transportation significant during ancient times?", options: ["For entertainment only", "To discover new places, search for food, find settlements, and trade surplus goods", "For religious ceremonies only", "For military parades"], answer: 1, explanation: "Transportation was important for discovering new horizons, searching for food, finding better settlement locations, and trading surplus goods." },
+    { question: "What did ancient people use communication and record-keeping for?", options: ["Only for storytelling", "To discover new places, facilitate trade, remember visited places, and document trade", "Only for sending messages to gods", "Only for counting money"], answer: 1, explanation: "Communication helped discover and occupy new places, facilitate trade, prevent conflict, remember places visited, and document trade done." },
+    { question: "Who invented ink and what was it made from?", options: ["Chinese using plant extracts", "Egyptians combining soot with chemicals", "Greeks using olive oil", "Romans using charcoal"], answer: 1, explanation: "The Egyptians invented ink by combining soot with different chemicals to produce inks of different colors." },
+    { question: "What is hieroglyphics?", options: ["A type of pottery", "A system of writing using symbols developed by Egyptians", "A form of Egyptian music", "An ancient Egyptian weapon"], answer: 1, explanation: "Hieroglyphics is a system of writing using symbols developed by Egyptians who believed it was provided to them by the gods." },
+    { question: "What were the two purposes of cosmetics invented by Egyptians?", options: ["Religion and warfare", "Health and aesthetics", "Trade and navigation", "Cooking and cleaning"], answer: 1, explanation: "Egyptian cosmetics were invented for health (Kohl to prevent eye diseases) and aesthetics (make-up as protection from evil)." },
+    { question: "Which of the following is a Chinese invention mentioned in the module?", options: ["The printing press", "Gunpowder", "The microscope", "The telescope"], answer: 1, explanation: "Gunpowder was accidentally invented by the Chinese when they mixed charcoal, sulfur, and potassium nitrate." },
+    { question: "What is the Great Wall of China primarily an example of?", options: ["Transportation technology", "Security and protection", "Communication system", "Agricultural innovation"], answer: 1, explanation: "The Great Wall of China is an example of security and protection technology from ancient times." },
+    { question: "Who invented the printing press during the medieval period?", options: ["Galileo Galilei", "Johann Gutenberg", "Isaac Newton", "Leonardo da Vinci"], answer: 1, explanation: "According to Streissguth (1997), the printing press was invented by Johann Gutenberg to spread information faster." },
+    { question: "What was the purpose of the printing press?", options: ["To print money", "To publish books and spread information to many people faster", "To print maps only", "To create art"], answer: 1, explanation: "The printing press was invented to address the need for publishing books that would spread information to many people at a faster rate." },
+    { question: "What does a microscope do?", options: ["Makes distant objects appear closer", "Magnifies things that cannot be seen by the unaided eye", "Measures temperature", "Records sound"], answer: 1, explanation: "The microscope is a device that magnifies things that cannot be seen by the unaided eye, enabling observation of tiny objects." },
+    { question: "What is a telescope used for?", options: ["Looking at bacteria", "Observation of remote objects", "Measuring distance on land", "Recording time"], answer: 1, explanation: "The telescope is an optical instrument that helps in the observation of remote or distant objects." },
+    { question: "During the middle ages, war weapons were developed for what purposes?", options: ["Only for offensive attacks", "Only for defense", "Both offensive and defensive purposes", "For hunting only"], answer: 2, explanation: "During the middle ages, weapons were developed not only for offensive but also for defensive purposes." },
+
+    // LESSON 2: Science and Technology Development in the Philippines
+    { question: "How was science embedded in pre-Spanish Philippine society?", options: ["Only in schools", "In the way of life of the people—planting crops, taking care of animals, interpreting celestial bodies", "Only in government buildings", "Only in religious ceremonies"], answer: 1, explanation: "In pre-Spanish Philippines, science was embedded in the way of life—planting crops, caring for animals, interpreting celestial motions for seasons, and discovering medicinal plants." },
+    { question: "What tools did early Filipinos develop for daily life?", options: ["Only farming tools", "Tools for planting, hunting, cooking, fishing, fighting, transportation, and musical instruments", "Only weapons", "Only cooking utensils"], answer: 1, explanation: "Filipinos developed tools for planting, hunting, cooking and fishing, fighting enemies, transportation, and making musical instruments." },
+    { question: "Around 40,000 B.C., what did early Filipinos make?", options: ["Metal tools", "Simple tools and weapons of stone flakes", "Paper and ink", "Glass ornaments"], answer: 1, explanation: "Around 40,000 B.C., early Filipinos made simple tools and weapons of stone flakes and later developed methods of sawing and polishing stones." },
+    { question: "What did Filipinos create by about 3000 B.C.?", options: ["Steel weapons", "Adzes with seashell ornaments and pottery", "Paper money", "Glass windows"], answer: 1, explanation: "By about 3000 B.C., Filipinos created adzes with seashell ornaments and pottery, which flourished until Chinese porcelain was imported." },
+    { question: "During the Iron Age, what metalworking skills did Filipinos develop?", options: ["Only gold mining", "Extraction, smelting, and refining of iron from ores", "Only copper trading", "Only bronze casting from China"], answer: 1, explanation: "During the Iron Age (3rd century B.C.–11th century A.D.), Filipinos engaged in extraction, smelting, and refining of iron from ores." },
+    { question: "What did Filipinos learn to build for trading purposes?", options: ["Houses", "Boats and plank-built warships called caracoa", "Bridges", "Roads"], answer: 1, explanation: "Filipinos learned to build boats for trading purposes, including refined plank-built warships called caracoa suited for interisland trade." },
+    { question: "With which countries did Filipinos trade around the 10th century A.D.?", options: ["Only Japan", "Champa (Vietnam) and China", "Only India", "Only Malaysia"], answer: 1, explanation: "Filipinos from Butuan traded with Champa (Vietnam) and those from Ma-I (Mindoro) traded with China according to Chinese records." },
+    { question: "What did pre-colonial Filipinos trade with other countries?", options: ["Only gold", "Bee wax, cotton, pearls, coconut mats, tortoiseshell, and medicinal betel nuts", "Only rice", "Only fish"], answer: 1, explanation: "The People of Ma-I and San-Hsu traded bee wax, cotton, pearls, coconut heart mats, tortoiseshell, and medicinal betel nuts." },
+    { question: "What scientific practices did pre-colonial Filipinos have?", options: ["Only astronomy", "Knowledge of medicinal plants, alphabet, writing system, counting, weights, and measures", "Only mathematics", "Only engineering"], answer: 1, explanation: "Filipinos knew curative values of plants, had an alphabet, a system of writing, a method of counting and weights, and measures." },
+    { question: "How did pre-colonial Filipinos count years?", options: ["Using the Roman calendar", "By the period of the moon and from one harvest to another", "Using the Chinese calendar", "By counting sunrises only"], answer: 1, explanation: "They had no calendar but counted the years by the period of the moon and from one harvest to another." },
+    { question: "According to Caoli, how did colonization affect Philippine S&T?", options: ["It greatly improved technology", "It fostered an agricultural, export-oriented economy dependent on outside markets", "It made the Philippines industrially independent", "It eliminated all local innovations"], answer: 1, explanation: "Colonial policies fostered a primarily agricultural, export-oriented economy dependent on the outside world, leading to neglect of industrialization." },
+    { question: "Which sciences received more funding during the colonial period?", options: ["Physical sciences", "Agricultural science", "Space science", "Computer science"], answer: 1, explanation: "Agricultural science generally tended to receive more funding and support compared to the physical sciences during the colonial period." },
+
+    // LESSON 3: Philippine Inventions & Intellectual Revolutions
+    { question: "What is the Salamander Amphibious Tricycle?", options: ["An underwater submarine", "A land and water capable tricycle designed by Victor Llave", "A flying car", "A solar-powered boat"], answer: 1, explanation: "The Salamander Amphibious Tricycle is a land and/or water capable tricycle designed by Victor Llave and his group at H2O Technologies." },
+    { question: "Who invented the SALT Lamp?", options: ["A foreign scientist", "A young Filipina named Aisa Mijeno", "An American engineer", "A Japanese inventor"], answer: 1, explanation: "The SALT Lamp was designed by a young Filipina named Aisa Mijeno. It runs on salt and water as an environment-friendly light source." },
+    { question: "What does SALT stand for?", options: ["Solar Alternative Light Technology", "Sustainable Alternative Lighting", "Salt Activated Light Technology", "Simple Affordable Light Tool"], answer: 1, explanation: "SALT stands for Sustainable Alternative Lighting, an environment-friendly light source that runs on salt and water." },
+    { question: "Who invented the Medical Incubator made from indigenous materials?", options: ["An American doctor", "Filipino pediatrician Dr. Fe del Mundo", "A Chinese scientist", "A British engineer"], answer: 1, explanation: "The Medical Incubator was invented by Filipino pediatrician Dr. Fe del Mundo, made from indigenous and cheap materials." },
+    { question: "What is the Mosquito Ovicidal/Larvicidal Trap System?", options: ["A mosquito repellent spray", "A trap system developed by DOST-ITDI to control dengue-carrying Aedes mosquitoes", "A mosquito net", "A chemical fogging machine"], answer: 1, explanation: "The Mosquito Ovicidal/Larvicidal Trap System was developed by DOST through ITDI and introduced in 2011 to control dengue-carrying Aedes mosquitoes." },
+    { question: "Who postulated the heliocentric idea?", options: ["Galileo Galilei", "Nicolaus Copernicus", "Isaac Newton", "Johannes Kepler"], answer: 1, explanation: "Nicolaus Copernicus (1473–1543) created the heliocentric idea, a concept where planets orbit the sun." },
+    { question: "What did Copernicus's heliocentric model contradict?", options: ["Newton's laws", "Aristotle's geocentrism and Ptolemy's geocentric model", "Darwin's evolution theory", "Einstein's relativity"], answer: 1, explanation: "Copernicus's heliocentrism contradicted Aristotle's geocentrism and eliminated Ptolemy's equant from the geocentric model." },
+    { question: "Why is Copernicus considered the initiator of the Scientific Revolution?", options: ["He invented the telescope", "He changed the way the world was viewed with his heliocentric model", "He discovered gravity", "He wrote the first science textbook"], answer: 1, explanation: "Copernicus is seen as the initiator of the Scientific Revolution because his heliocentric model started a change in how the world was viewed." },
+    { question: "Which three intellectuals are mentioned as contributing to the scientific revolution in the module?", options: ["Newton, Einstein, and Galileo", "Copernicus, Darwin, and Freud", "Aristotle, Plato, and Socrates", "Curie, Franklin, and Hopper"], answer: 1, explanation: "The module discusses how Copernicus, Darwin, and Freud contributed to the spark of the scientific revolution." },
+
+    // LESSON 4: ASEAN Integration and S&T
+    { question: "What is the main goal of the Niche Centers in the Regions for R&D (NICER) Program?", options: ["To build more schools", "To improve the country's innovation ecosystem by facilitating technology transition from universities to industries", "To import more technology", "To close all regional universities"], answer: 1, explanation: "NICER aims to improve the country's innovation ecosystem by facilitating the smooth transition of new technologies from universities and RDI to industries—from lab to market." },
+    { question: "What type of partnership is the NICER Program?", options: ["Only government partnership", "A trihelix partnership between government, industry, and academe", "Only private sector partnership", "Only university partnership"], answer: 1, explanation: "NICER is a trihelix partnership between the government, the industry, and the academe where government finances collaboration between private companies and partner universities." },
+    { question: "What does the BIST Program aim to do?", options: ["Build international schools", "Level-up innovation capacity by helping companies acquire novel technologies like equipment, licenses, and patent rights", "Ban international technology", "Build simple tools"], answer: 1, explanation: "The Business Innovation through S&T (BIST) for Industry Program helps private companies acquire state-of-the-art equipment, technology licenses, and patent rights." },
+    { question: "What percentage of technology cost does BIST cover?", options: ["50%", "Up to 70% at zero percent interest", "100%", "25%"], answer: 1, explanation: "The BIST Program covers up to 70% of the total eligible cost of needed technology at zero percent interest." },
+    { question: "Why does ASEAN Integration require competitive technology?", options: ["For entertainment purposes", "To enable Filipinos to compete in an integrated ASEAN economy", "To build more malls", "To reduce population"], answer: 1, explanation: "ASEAN Integration requires competitive technology so Filipinos can expand their S&T base to compete in an integrated ASEAN." },
+    { question: "What are the five strategic project areas mentioned for S&T development?", options: ["Only renewable energy", "Renewable energy, S&T for industry, faster internet, increased food production, and climate change adaptation", "Only internet and agriculture", "Only education and health"], answer: 1, explanation: "The five areas are: renewable energy, S&T for industry development, faster and cheaper internet, increased food production, and climate change adaptation." },
+    { question: "What is the Balik Scientist Program?", options: ["A program to send scientists abroad", "A program to encourage Filipino scientists overseas to return and help uplift the country's technology", "A program to ban foreign scientists", "A program to build science museums"], answer: 1, explanation: "The Balik Scientist Program aims to bring back Filipino scientists and engineers who are OFWs to help uplift the country's technology." },
+    { question: "What does 'S&T cooperation within ASEAN' particularly focus on?", options: ["Only on trade", "Space program and climate change adaptation", "Only on tourism", "Only on sports"], answer: 1, explanation: "S&T cooperation within ASEAN focuses especially on the space program and climate change adaptation." },
+    { question: "What is SET-UP mentioned in the module?", options: ["A computer program", "DOST's program for SMEs that needs to be replicated", "A social media app", "A transportation system"], answer: 1, explanation: "SET-UP is DOST's program for SMEs (Small and Medium Enterprises) that needs to be replicated." }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let userAnswers = [];
+let selectedOption = null;
+
+function createBubbles() {
+    const container = document.getElementById('bubbles');
+    for (let i = 0; i < 15; i++) {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.style.left = Math.random() * 100 + '%';
+        bubble.style.width = Math.random() * 60 + 20 + 'px';
+        bubble.style.height = bubble.style.width;
+        bubble.style.animationDelay = Math.random() * 15 + 's';
+        bubble.style.animationDuration = Math.random() * 10 + 10 + 's';
+        container.appendChild(bubble);
+    }
+}
+
+createBubbles();
+
+function startQuiz() {
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('quizScreen').classList.remove('hidden');
+    loadQuestion();
+}
+
+function loadQuestion() {
+    const q = quizData[currentQuestion];
+    selectedOption = null;
+    document.getElementById('currentQ').textContent = currentQuestion + 1;
+    document.getElementById('progressBar').style.width = ((currentQuestion + 1) / 40 * 100) + '%';
+    document.getElementById('currentScore').textContent = score;
+    document.getElementById('questionText').textContent = q.question;
+
+    const container = document.getElementById('optionsContainer');
+    container.innerHTML = '';
+
+    q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-card w-full text-left p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-all flex items-center gap-3';
+        btn.innerHTML = `<span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm font-bold">${String.fromCharCode(65 + idx)}</span><span class="flex-1">${opt}</span>`;
+        btn.onclick = () => selectOption(idx, btn);
+        container.appendChild(btn);
+    });
+
+    document.getElementById('feedbackSection').classList.add('hidden');
+    document.getElementById('submitBtn').classList.remove('hidden');
+    document.getElementById('nextBtn').classList.add('hidden');
+
+    if (currentQuestion > 0) document.getElementById('prevBtn').classList.remove('hidden');
+    else document.getElementById('prevBtn').classList.add('hidden');
+
+    if (userAnswers[currentQuestion] !== undefined) showAnsweredState();
+}
+
+function selectOption(index, btnElement) {
+    if (userAnswers[currentQuestion] !== undefined) return;
+    document.querySelectorAll('.option-card').forEach(card => card.classList.remove('selected'));
+    btnElement.classList.add('selected');
+    selectedOption = index;
+}
+
+function submitAnswer() {
+    if (selectedOption === null) { alert('Please select an answer!'); return; }
+    const q = quizData[currentQuestion];
+    const isCorrect = selectedOption === q.answer;
+
+    userAnswers[currentQuestion] = {
+        question: q.question,
+        userAnswer: selectedOption,
+        correctAnswer: q.options[q.answer],
+        isCorrect: isCorrect,
+        explanation: q.explanation
+    };
+
+    if (isCorrect) score++;
+    showFeedback(isCorrect, q);
+
+    document.querySelectorAll('.option-card').forEach(el => { 
+        el.classList.add('disabled'); 
+        el.style.pointerEvents = 'none';
+    });
+
+    const cards = document.querySelectorAll('.option-card');
+    if (isCorrect) cards[selectedOption].classList.add('correct');
+    else { 
+        cards[selectedOption].classList.add('wrong'); 
+        cards[q.answer].classList.add('correct'); 
+    }
+
+    document.getElementById('submitBtn').classList.add('hidden');
+    document.getElementById('nextBtn').classList.remove('hidden');
+    document.getElementById('currentScore').textContent = score;
+}
+
+function showFeedback(isCorrect, q) {
+    const section = document.getElementById('feedbackSection');
+    const icon = document.getElementById('feedbackIcon');
+    const title = document.getElementById('feedbackTitle');
+    const text = document.getElementById('feedbackText');
+    section.classList.remove('hidden');
+
+    if (isCorrect) {
+        section.className = 'mt-6 p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/30';
+        icon.textContent = '✅'; 
+        title.textContent = 'Correct!'; 
+        title.className = 'font-bold mb-1 text-emerald-400';
+    } else {
+        section.className = 'mt-6 p-4 rounded-xl bg-red-500/20 border border-red-500/30';
+        icon.textContent = '❌'; 
+        title.textContent = 'Incorrect'; 
+        title.className = 'font-bold mb-1 text-red-400';
+    }
+    text.textContent = q.explanation;
+}
+
+function showAnsweredState() {
+    const saved = userAnswers[currentQuestion];
+    const q = quizData[currentQuestion];
+    showFeedback(saved.isCorrect, q);
+
+    document.querySelectorAll('.option-card').forEach(el => { 
+        el.classList.add('disabled'); 
+        el.style.pointerEvents = 'none';
+    });
+
+    const cards = document.querySelectorAll('.option-card');
+    if (saved.isCorrect) cards[saved.userAnswer].classList.add('correct');
+    else { 
+        cards[saved.userAnswer].classList.add('wrong'); 
+        cards[q.answer].classList.add('correct'); 
+    }
+
+    document.getElementById('submitBtn').classList.add('hidden');
+    document.getElementById('nextBtn').classList.remove('hidden');
+}
+
+function nextQuestion() {
+    if (currentQuestion < 39) { currentQuestion++; loadQuestion(); }
+    else showResults();
+}
+
+function prevQuestion() {
+    if (currentQuestion > 0) { currentQuestion--; loadQuestion(); }
+}
+
+function showResults() {
+    document.getElementById('quizScreen').classList.add('hidden');
+    document.getElementById('resultsScreen').classList.remove('hidden');
+    const correct = userAnswers.filter(a => a.isCorrect).length;
+    const wrong = 40 - correct;
+    const percentage = Math.round((correct / 40) * 100);
+
+    document.getElementById('correctCount').textContent = correct;
+    document.getElementById('wrongCount').textContent = wrong;
+    document.getElementById('percentage').textContent = percentage + '%';
+
+    let perfText = '', emoji = '';
+    if (percentage >= 90) {
+        perfText = 'Outstanding! You have an excellent grasp of Science, Technology, and Society concepts. You clearly understand ancient to modern inventions, Philippine S&T development, intellectual revolutions, and ASEAN integration. Great job!';
+        emoji = '🏆'; 
+        triggerConfetti();
+    } else if (percentage >= 75) {
+        perfText = 'Great work! You have a solid understanding of the STS module. You know the key inventions, Philippine S&T history, and important concepts. Review a few missed topics and you will be fully prepared!';
+        emoji = '⭐'; 
+        triggerConfetti();
+    } else if (percentage >= 60) {
+        perfText = 'Good effort! You understand the basics but should review some areas. Focus on the lessons about Philippine inventions, intellectual revolutions, and ASEAN S&T programs to strengthen your knowledge.';
+        emoji = '📚';
+    } else {
+        perfText = 'Keep practicing! Review the module lessons more carefully—pay special attention to the inventions from different time periods, Filipino scientists and their contributions, and the ASEAN integration strategies. You can do it!';
+        emoji = '💪';
+    }
+
+    document.getElementById('performanceText').textContent = perfText;
+    document.getElementById('resultEmoji').textContent = emoji;
+}
+
+function triggerConfetti() {
+    const duration = 3000;
+    const end = Date.now() + duration;
+    (function frame() {
+        confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#8b5cf6', '#ec4899', '#f59e0b'] });
+        confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#8b5cf6', '#ec4899', '#f59e0b'] });
+        if (Date.now() < end) requestAnimationFrame(frame);
+    }());
+}
+
+function showReview() {
+    document.getElementById('resultsScreen').classList.add('hidden');
+    document.getElementById('reviewScreen').classList.remove('hidden');
+    const container = document.getElementById('reviewContainer');
+    container.innerHTML = '';
+
+    userAnswers.forEach((ans, idx) => {
+        const div = document.createElement('div');
+        div.className = `review-card glass-card rounded-xl p-4 ${ans.isCorrect ? 'review-correct' : 'review-wrong'}`;
+        const answerDisplay = `Your answer: ${String.fromCharCode(65 + ans.userAnswer)} | Correct: ${String.fromCharCode(65 + quizData[idx].answer)}`;
+
+        div.innerHTML = `
+            <div class="flex justify-between items-start mb-2">
+                <span class="text-sm font-bold text-gray-400">Question ${idx + 1}</span>
+                <span class="text-xs px-2 py-1 rounded-full ${ans.isCorrect ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}">${ans.isCorrect ? 'Correct' : 'Incorrect'}</span>
+            </div>
+            <p class="font-semibold mb-2">${ans.question}</p>
+            <p class="text-sm text-gray-400 mb-2">${answerDisplay}</p>
+            <p class="text-sm text-purple-400/80">${ans.explanation}</p>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function backToResults() {
+    document.getElementById('reviewScreen').classList.add('hidden');
+    document.getElementById('resultsScreen').classList.remove('hidden');
+}
+
+function restartQuiz() {
+    currentQuestion = 0; 
+    score = 0; 
+    userAnswers = []; 
+    selectedOption = null;
+    document.getElementById('resultsScreen').classList.add('hidden');
+    document.getElementById('quizScreen').classList.remove('hidden');
+    loadQuestion();
+}
+</script>
+</body>
+</html>
